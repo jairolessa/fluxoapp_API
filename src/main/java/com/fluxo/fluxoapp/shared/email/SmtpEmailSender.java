@@ -1,13 +1,13 @@
 package com.fluxo.fluxoapp.shared.email;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("prod")
+@ConditionalOnExpression("!'${spring.mail.host:}'.isEmpty()")
 public class SmtpEmailSender implements EmailSender {
 
     private final JavaMailSender mailSender;
