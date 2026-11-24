@@ -5,6 +5,7 @@ import com.fluxo.fluxoapp.transactions.domain.Transaction;
 import com.fluxo.fluxoapp.transactions.domain.TransactionCategories;
 import com.fluxo.fluxoapp.transactions.domain.TransactionType;
 import com.fluxo.fluxoapp.transactions.dto.CreateTransactionRequest;
+import com.fluxo.fluxoapp.transactions.dto.LocationDto;
 import com.fluxo.fluxoapp.transactions.dto.UpdateTransactionRequest;
 import com.fluxo.fluxoapp.transactions.repository.TransactionRepository;
 import org.springframework.data.domain.PageRequest;
@@ -32,8 +33,12 @@ public class TransactionService {
     @Transactional
     public Transaction create(UUID userId, CreateTransactionRequest req) {
         requireValidCategory(req.type(), req.category());
+        LocationDto location = req.location();
         return repository.save(new Transaction(userId, req.type(), req.category(), req.description(),
-                req.amountInCents(), req.occurredAt()));
+                req.amountInCents(), req.occurredAt(),
+                location != null ? location.latitude() : null,
+                location != null ? location.longitude() : null,
+                location != null ? location.label() : null));
     }
 
     @Transactional(readOnly = true)

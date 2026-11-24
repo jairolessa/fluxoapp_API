@@ -1,6 +1,7 @@
 package com.fluxo.fluxoapp.transactions.dto;
 
 import com.fluxo.fluxoapp.transactions.domain.TransactionType;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,7 @@ public record CreateTransactionRequest(
         @NotBlank @Size(max = 50) String category,
         @NotBlank @Size(min = 2, max = 120) String description,
         @NotNull @Positive @Max(100_000_000_000L) Long amountInCents,
-        @NotNull Instant occurredAt
+        @NotNull Instant occurredAt,
+        @Valid LocationDto location
 ) {
 }

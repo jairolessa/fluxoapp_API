@@ -12,10 +12,14 @@ public record TransactionResponse(
         String category,
         String description,
         long amountInCents,
-        Instant occurredAt
+        Instant occurredAt,
+        LocationDto location
 ) {
     public static TransactionResponse from(Transaction t) {
+        LocationDto location = t.getLatitude() == null
+                ? null
+                : new LocationDto(t.getLatitude(), t.getLongitude(), t.getLocationLabel());
         return new TransactionResponse(t.getId(), t.getType(), t.getCategory(), t.getDescription(),
-                t.getAmountCents(), t.getOccurredAt());
+                t.getAmountCents(), t.getOccurredAt(), location);
     }
 }

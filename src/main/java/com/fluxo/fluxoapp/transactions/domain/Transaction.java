@@ -48,6 +48,15 @@ public class Transaction {
     @Column(name = "occurred_at", nullable = false)
     private Instant occurredAt;
 
+    @Column
+    private Double latitude;
+
+    @Column
+    private Double longitude;
+
+    @Column(name = "location_label", length = 200)
+    private String locationLabel;
+
     @Version
     private long version;
 
@@ -58,13 +67,17 @@ public class Transaction {
     private Instant updatedAt;
 
     public Transaction(UUID userId, TransactionType type, String category, String description,
-                       long amountCents, Instant occurredAt) {
+                       long amountCents, Instant occurredAt,
+                       Double latitude, Double longitude, String locationLabel) {
         this.userId = userId;
         this.type = type;
         this.category = category;
         this.description = description.trim();
         this.amountCents = amountCents;
         this.occurredAt = occurredAt;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.locationLabel = locationLabel;
     }
 
     public void changeCategory(String category) {
