@@ -9,6 +9,7 @@ public record RegisterRequest(
         @NotBlank @Size(max = 150) String fullName,
         @NotBlank @Email @Size(max = 150) String email,
         @NotBlank @Size(min = 8, max = 72) String password,
-        @AssertTrue(message = "É preciso aceitar os termos") boolean acceptedTerms
+        @AssertTrue(message = "É preciso aceitar os termos") boolean acceptedTerms,
+        @Size(max = 20) String termsVersion
 ) {
 }

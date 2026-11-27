@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
 
-    static final String TERMS_VERSION = "2026-01";
+    public static final String TERMS_VERSION = "2026-11";
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
@@ -33,6 +33,10 @@ public class AuthService {
     // Sem @Transactional de propósito: o saveAndFlush abre a própria transação e a violação de
     // unicidade (corrida entre dois cadastros) chega aqui como exceção tratável.
     public AuthResponse register(RegisterRequest req) {
+        if (req.termsVersion() != null && !TERMS_VERSION.equals(req.termsVersion())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "TERMS_VERSION_MISMATCH",
+                    "Os termos foram atualizados. Atualize o aplicativo para continuar.");
+        }
         String email = User.normalizeEmail(req.email());
         if (users.existsByEmail(email)) {
             throw emailTaken();
