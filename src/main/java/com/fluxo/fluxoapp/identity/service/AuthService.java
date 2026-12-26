@@ -8,10 +8,15 @@ import com.fluxo.fluxoapp.shared.web.ApiException;
 import com.fluxo.fluxoapp.users.domain.User;
 import com.fluxo.fluxoapp.users.dto.UserResponse;
 import com.fluxo.fluxoapp.users.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
@@ -23,7 +28,15 @@ public class AuthService {
     private final JwtService jwt;
     private final String dummyHash;
 
-    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
+    /** Vazio = cadastro aberto. Preenchido = só esses e-mails podem criar conta. */
+    private final Set<String> allowedEmails;
+
+    public AuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt,
+                       @Value("${app.registration.allowed-emails:}") List<String> allowedEmails) {
+        this.allowedEmails = allowedEmails.stream()
+                .filter(e -> !e.isBlank())
+                .map(User::normalizeEmail)
+                .collect(Collectors.toUnmodifiableSet());
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -38,6 +51,10 @@ public class AuthService {
                     "Os termos foram atualizados. Atualize o aplicativo para continuar.");
         }
         String email = User.normalizeEmail(req.email());
+        if (!allowedEmails.isEmpty() && !allowedEmails.contains(email)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "REGISTRATION_CLOSED",
+                    "O cadastro está restrito neste servidor.");
+        }
         if (users.existsByEmail(email)) {
             throw emailTaken();
         }

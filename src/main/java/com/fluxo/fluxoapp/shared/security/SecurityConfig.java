@@ -1,5 +1,6 @@
 package com.fluxo.fluxoapp.shared.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -48,11 +49,12 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** Só necessário para o Expo Web (navegador). App nativo não usa CORS. Em prod, restrinja as origens. */
+    /** Só o navegador usa CORS (versão web). As origens vêm de app.cors.allowed-origins, separadas por vírgula. */
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:*}") List<String> allowedOrigins) {
         CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOriginPatterns(List.of("http://localhost:*"));
+        c.setAllowedOriginPatterns(allowedOrigins);
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
         UrlBasedCorsConfigurationSource src = new UrlBasedCorsConfigurationSource();
