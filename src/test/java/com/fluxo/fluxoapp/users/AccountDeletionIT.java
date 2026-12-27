@@ -66,6 +66,8 @@ class AccountDeletionIT {
         assertEquals(201, send("POST", "/api/v1/transactions", other, """
                 {"type":"income","category":"Salário","description":"Salário","amountInCents":500000,"occurredAt":"2026-11-05T12:00:00Z"}""").statusCode());
 
+        assertEquals(201, send("POST", "/api/v1/categories", token, "{\"type\":\"expense\",\"name\":\"Pets\"}").statusCode());
+
         assertEquals(400, send("POST", "/api/v1/users/me/deletion", token, "{\"password\":\"senhaErrada1\"}").statusCode());
         assertEquals(200, send("GET", "/api/v1/users/me", token, null).statusCode());
 

@@ -2,8 +2,9 @@ package com.fluxo.fluxoapp.budget.service;
 
 import com.fluxo.fluxoapp.budget.domain.BudgetLimit;
 import com.fluxo.fluxoapp.budget.repository.BudgetLimitRepository;
+import com.fluxo.fluxoapp.categories.service.CategoryService;
 import com.fluxo.fluxoapp.shared.web.ApiException;
-import com.fluxo.fluxoapp.transactions.domain.TransactionCategories;
+import com.fluxo.fluxoapp.transactions.domain.TransactionType;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +19,11 @@ public class BudgetService {
 
     private final BudgetLimitRepository repository;
 
-    public BudgetService(BudgetLimitRepository repository) {
+    private final CategoryService categories;
+
+    public BudgetService(BudgetLimitRepository repository, CategoryService categories) {
         this.repository = repository;
+        this.categories = categories;
     }
 
     /** Devolve null enquanto o usuário nunca salvou um orçamento. */
@@ -30,8 +34,9 @@ public class BudgetService {
 
     @Transactional
     public Map<String, Long> replace(UUID userId, Map<String, Long> limits) {
+        List<String> allowed = categories.names(userId, TransactionType.EXPENSE);
         for (String category : limits.keySet()) {
-            if (!TransactionCategories.EXPENSE.contains(category)) {
+            if (!allowed.contains(category)) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "Categoria inválida: " + category);
             }
         }
