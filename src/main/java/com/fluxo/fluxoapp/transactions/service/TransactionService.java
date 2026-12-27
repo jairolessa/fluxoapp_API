@@ -1,8 +1,8 @@
 package com.fluxo.fluxoapp.transactions.service;
 
+import com.fluxo.fluxoapp.categories.service.CategoryService;
 import com.fluxo.fluxoapp.shared.web.ApiException;
 import com.fluxo.fluxoapp.transactions.domain.Transaction;
-import com.fluxo.fluxoapp.transactions.domain.TransactionCategories;
 import com.fluxo.fluxoapp.transactions.domain.TransactionType;
 import com.fluxo.fluxoapp.transactions.dto.CreateTransactionRequest;
 import com.fluxo.fluxoapp.transactions.dto.LocationDto;
@@ -26,13 +26,16 @@ public class TransactionService {
 
     private final TransactionRepository repository;
 
-    public TransactionService(TransactionRepository repository) {
+    private final CategoryService categories;
+
+    public TransactionService(TransactionRepository repository, CategoryService categories) {
         this.repository = repository;
+        this.categories = categories;
     }
 
     @Transactional
     public Transaction create(UUID userId, CreateTransactionRequest req) {
-        requireValidCategory(req.type(), req.category());
+        requireValidCategory(userId, req.type(), req.category());
         LocationDto location = req.location();
         return repository.save(new Transaction(userId, req.type(), req.category(), req.description(),
                 req.amountInCents(), req.occurredAt(),
@@ -51,7 +54,7 @@ public class TransactionService {
     public Transaction update(UUID userId, UUID id, UpdateTransactionRequest req) {
         Transaction t = repository.findByIdAndUserId(id, userId).orElseThrow(TransactionService::notFound);
         if (req.category() != null) {
-            requireValidCategory(t.getType(), req.category());
+            requireValidCategory(userId, t.getType(), req.category());
             t.changeCategory(req.category());
         }
         if (req.description() != null) {
@@ -73,8 +76,8 @@ public class TransactionService {
         }
     }
 
-    private static void requireValidCategory(TransactionType type, String category) {
-        if (!TransactionCategories.isValid(type, category)) {
+    private void requireValidCategory(UUID userId, TransactionType type, String category) {
+        if (!categories.names(userId, type).contains(category)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CATEGORY", "Categoria inválida para este tipo de transação");
         }
     }

@@ -16,4 +16,13 @@ public interface BudgetLimitRepository extends JpaRepository<BudgetLimit, UUID> 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from BudgetLimit b where b.userId = :userId")
     void deleteAllByUserId(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from BudgetLimit b where b.userId = :userId and b.category = :category")
+    void deleteByCategory(@Param("userId") UUID userId, @Param("category") String category);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update BudgetLimit b set b.category = :newName where b.userId = :userId and b.category = :oldName")
+    void renameCategory(@Param("userId") UUID userId, @Param("oldName") String oldName,
+                        @Param("newName") String newName);
 }
